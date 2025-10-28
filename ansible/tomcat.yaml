@@ -22,13 +22,13 @@
 
     - name: Extract Tomcat archive
       unarchive:
-        src: /tmp/apache-tomcat-9.0.102.tar.gz
+        src: /tmp/apache-tomcat-11.0.13-deployer.tar.gz
         dest: /opt/
         remote_src: yes
 
     - name: Rename Tomcat directory
       command:
-        cmd: mv /opt/apache-tomcat-9.0.102  /opt/tomcat
+        cmd: mv /opt/apache-tomcat-11.0.13-deployer  /opt/tomcat
 
     - name: Set permissions for Tomcat directory
       file:
