@@ -15,8 +15,8 @@
 
     - name: Download Tomcat
       get_url:
-        url: https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.102/bin/apache-tomcat-9.0.102.tar.gz
-        dest: /tmp/apache-tomcat-9.0.102.tar.gz
+        url: https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.104/bin/apache-tomcat-9.0.104.tar.gz
+        dest: /tmp/apache-tomcat-9.0.104.tar.gz
 
     - name: Extract Tomcat archive
       unarchive:
