@@ -32,7 +32,7 @@
 
     - name: Set permissions for Tomcat directory
       file:
-        path: /opt/tomcat
+        path: /opt/tomcat/bin
         owner: root
         group: root
         mode: '0755'
@@ -49,13 +49,13 @@
           [Service]
           Type=forking
           Environment=JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
-          Environment=CATALINA_PID=/opt/tomcat/temp/tomcat.pid
-          Environment=CATALINA_HOME=/opt/tomcat
-          Environment=CATALINA_BASE=/opt/tomcat
+          # Environment=CATALINA_PID=/opt/tomcat/temp/tomcat.pid
+          # Environment=CATALINA_HOME=/opt/tomcat
+          # Environment=CATALINA_BASE=/opt/tomcat
           ExecStart=/opt/tomcat/bin/startup.sh
           ExecStop=/opt/tomcat/bin/shutdown.sh
-          User=root
-          Group=root
+          User=tomcat
+          Group=tomcat
           UMask=0007
           RestartSec=10
           Restart=always
@@ -72,9 +72,26 @@
         name: tomcat
         enabled: yes
 
-        
-
     - name: Start Tomcat service
       systemd:
         name: tomcat
         state: started
+    - name: Create Tomcat group
+      group:
+        name: tomcat
+        state: present
+
+    - name: Create Tomcat user
+      user:
+        name: tomcat
+        group: tomcat
+        home: /opt/tomcat
+        create_home: no
+        shell: /bin/false
+
+    - name: Change ownership of Tomcat directory
+      file:
+        path: /opt/tomcat
+        owner: tomcat
+        group: tomcat
+        recurse: yes
