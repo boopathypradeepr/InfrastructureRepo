@@ -103,14 +103,14 @@
 
     - name: Reload systemd to recognize Tomcat service
       systemd:
-        daemon_reload:yes
+        daemon_reload: yes
 
     - name: Enable Tomcat to start on boot
       systemd:
-        name:tomcat
+        name: tomcat
         enabled: yes
 
     - name: Start Tomcat service
       systemd:
-        name:tomcat
-        state:started
+        name: tomcat
+        state: started
