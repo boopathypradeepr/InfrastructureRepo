@@ -1,8 +1,10 @@
+# The aws_instance resource needs to be updated to use the dynamic key_name
 resource "aws_instance" "web" {
-  ami                    = "ami-02d26659fd82cf299"
-  instance_type          = "t3.micro"
+  ami               = "ami-02d26659fd82cf299"
+  instance_type     = "t3.micro"
   vpc_security_group_ids = [aws_security_group.allow_tls.id]
-  key_name               = "pem_file"
+  # Reference the dynamic key_name here
+  key_name          = aws_key_pair.pem_file.key_name 
   tags = {
     Name = "JenkinsServer"
   }
@@ -11,12 +13,13 @@ resource "aws_instance" "web" {
 
 
 resource "aws_security_group" "allow_tls" {
-  name        = "allow_tls"
+  # Change name to be unique per build
+  name        = "allow_tls-${var.build_suffix}" 
   description = "Allow TLS inbound traffic and all outbound traffic"
   vpc_id      = "vpc-0bd2d8380dd4df810"
 
   tags = {
-    Name = "allow_tls"
+    Name = "allow_tls-${var.build_suffix}"
   }
 }
 
@@ -49,9 +52,10 @@ resource "aws_vpc_security_group_egress_rule" "allow_all_traffic_ipv6" {
 }
 # Public key
 
-#Public key and private key name should be same
+# Public key
 resource "aws_key_pair" "pem_file" {
-  key_name   = "pem_file"
+  # Change key_name to be unique per build
+  key_name   = "pem_file-${var.build_suffix}" 
   public_key = tls_private_key.rsa.public_key_openssh
 }
 
@@ -70,4 +74,10 @@ resource "local_file" "pem_file" {
 output "instance_public_ip" {
   description = "Public IP address of the EC2 instance"
   value       = aws_instance.web.public_ip
+}
+
+variable "build_suffix" {
+  description = "A unique identifier (like Jenkins BUILD_NUMBER) to suffix resource names."
+  type        = string
+  default     = ""
 }
