@@ -107,13 +107,8 @@
 
     - name: Enable Tomcat to start on boot
       systemd:
-<<<<<<< HEAD
         name: tomcat
         enabled: yes
-=======
-        name:tomcat
-        enabled:yes
->>>>>>> 64f61182a920defb734d5ee1f2ea35ffbe3803ac
 
     - name: Start Tomcat service
       systemd:
