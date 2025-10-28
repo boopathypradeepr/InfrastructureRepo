@@ -76,6 +76,12 @@ output "instance_public_ip" {
   value       = aws_instance.web.public_ip
 }
 
+output "ssh_private_key_path" {
+  description = "Local file path of the private SSH key"
+  # This references the local_file resource where the key is saved
+  value       = local_file.pem_file.filename
+}
+
 variable "build_suffix" {
   description = "A unique identifier (like Jenkins BUILD_NUMBER) to suffix resource names."
   type        = string
