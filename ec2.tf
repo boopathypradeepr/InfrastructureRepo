@@ -50,8 +50,8 @@ resource "aws_vpc_security_group_egress_rule" "allow_all_traffic_ipv6" {
 # Public key
 
 #Public key and private key name should be same
-resource "aws_key_pair" "pem_file" {
-  key_name   = "pem_file"
+resource "aws_key_pair" "arjun08" {
+  key_name   = "arjun08"
   public_key = tls_private_key.rsa.public_key_openssh
 }
 
@@ -62,7 +62,7 @@ resource "tls_private_key" "rsa" {
 }
 
 #save private key in local
-resource "local_file" "pem_file" {
+resource "local_file" "arjun08" {
   content  = tls_private_key.rsa.private_key_pem
   filename = "arjun08.pem"
 }
