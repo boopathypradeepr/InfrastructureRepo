@@ -27,6 +27,7 @@
     - name: Rename Tomcat directory
       command:
         cmd: mv /opt/apache-tomcat-11.0.13-deployer  /opt/tomcat
+   
     - name: Create Tomcat group
       group:
         name: tomcat
@@ -41,17 +42,24 @@
         shell: /bin/false
 
     - name: Change ownership of Tomcat directory
-      file:
+      ansible.builtin.file:
       path: /opt/tomcat
       owner: tomcat
       group: tomcat
       recurse: yes
-
-    - name: Set permissions for Tomcat directory
+    - name: Create required Tomcat temp directory # <-- NEW TASK
       file:
-        path: /opt/tomcat/bin
+        path: /opt/tomcat/temp
+        state: directory
         owner: tomcat
         group: tomcat
+        mode: '0755'
+
+    - name: Set permissions for Tomcat bin directory # <-- CORRECTED TASK
+      file:
+        path: /opt/tomcat/bin
+        owner: tomcat # <-- CHANGED FROM root
+        group: tomcat # <-- CHANGED FROM root
         mode: '0755'
         recurse: yes
 
