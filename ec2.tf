@@ -59,16 +59,6 @@ resource "aws_key_pair" "pem_file" {
   public_key = tls_private_key.rsa.public_key_openssh
 }
 
-#save private key in local
-resource "local_file" "pem_file" {  <-- This is likely the first, correct one
-  content  = tls_private_key.rsa.private_key_pem
-  filename = "pem_file.pem"
-}
-// ... possibly other code in between ...
-resource "local_file" "pem_file" {  
-  content  = tls_private_key.rsa.private_key_pem
-  filename = "pem_file.pem"
-}
 
 
 output "ssh_private_key_path" {
