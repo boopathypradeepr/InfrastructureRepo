@@ -13,7 +13,7 @@ resource "aws_instance" "web" {
 resource "aws_security_group" "allow_tls" {
   name        = "allow_tls"
   description = "Allow TLS inbound traffic and all outbound traffic"
-  vpc_id      = "vpc-026d6179478858515"
+  vpc_id      = "vpc-0bd2d8380dd4df810"
 
   tags = {
     Name = "allow_tls"
