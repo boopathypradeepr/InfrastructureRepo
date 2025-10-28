@@ -2,7 +2,7 @@ resource "aws_instance" "web" {
   ami                    = "ami-02d26659fd82cf299"
   instance_type          = "t3.micro"
   vpc_security_group_ids = [aws_security_group.allow_tls.id]
-  key_name               = "arjun08"
+  key_name               = "pem_file"
   tags = {
     Name = "JenkinsServer"
   }
@@ -50,8 +50,8 @@ resource "aws_vpc_security_group_egress_rule" "allow_all_traffic_ipv6" {
 # Public key
 
 #Public key and private key name should be same
-resource "aws_key_pair" "arjun08" {
-  key_name   = "arjun08"
+resource "aws_key_pair" "pem_file" {
+  key_name   = "pem_file"
   public_key = tls_private_key.rsa.public_key_openssh
 }
 
@@ -62,9 +62,9 @@ resource "tls_private_key" "rsa" {
 }
 
 #save private key in local
-resource "local_file" "arjun08" {
+resource "local_file" "pem_file" {
   content  = tls_private_key.rsa.private_key_pem
-  filename = "arjun08.pem"
+  filename = "pem_file.pem"
 }
 
 output "instance_public_ip" {
