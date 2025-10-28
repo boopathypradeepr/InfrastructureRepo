@@ -42,16 +42,16 @@
 
     - name: Change ownership of Tomcat directory
       file:
-        path: /opt/tomcat
-        owner: tomcat
-        group: tomcat
-        recurse: yes
+      path: /opt/tomcat
+      owner: tomcat
+      group: tomcat
+      recurse: yes
 
     - name: Set permissions for Tomcat directory
       file:
         path: /opt/tomcat/bin
-        owner: root
-        group: root
+        owner: tomcat
+        group: tomcat
         mode: '0755'
         recurse: yes
 
