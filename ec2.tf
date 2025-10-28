@@ -65,16 +65,15 @@ resource "tls_private_key" "rsa" {
   rsa_bits  = 4096
 }
 
-output "ssh_private_key_path" {
-  description = "Local file path of the private SSH key"
-  # This uses the filename defined in the local_file resource
-  value       = local_file.pem_file.filename
-}
-
 # This resource is what you need to reference
 resource "local_file" "pem_file" {
   content  = tls_private_key.rsa.private_key_pem
   filename = "pem_file.pem" # The filename should match the output
+}
+
+output "instance_public_ip" {
+  description = "Public IP address of the EC2 instance"
+  value       = aws_instance.web.public_ip
 }
 
 variable "build_suffix" {
