@@ -59,7 +59,11 @@ resource "aws_key_pair" "pem_file" {
   public_key = tls_private_key.rsa.public_key_openssh
 }
 
-
+# Private key generator (required for aws_key_pair and local_file resources)
+resource "tls_private_key" "rsa" {
+  algorithm = "RSA"
+  rsa_bits  = 4096
+}
 
 output "ssh_private_key_path" {
   description = "Local file path of the private SSH key"
