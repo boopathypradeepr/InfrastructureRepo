@@ -78,8 +78,7 @@
           
           [Service]
           Type=forking
-          # REMOVED: Duplicated/bad JAVA_HOME line
-          Environment="JAVA_HOME={{ java_home_path.stdout | trim }}"  # Kept the trimmed version
+          Environment="JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64"
           Environment=CATALINA_PID=/opt/tomcat/temp/tomcat.pid
           Environment=CATALINA_HOME=/opt/tomcat
           Environment=CATALINA_BASE=/opt/tomcat
