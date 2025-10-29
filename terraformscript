@@ -166,7 +166,7 @@ pipeline {
                     }
                  }
                } 
-               
+              
 
 stage('Generate Ansible Inventory') { 
 
@@ -243,3 +243,4 @@ stage('Generate Ansible Inventory') {
 
 }
 }
+
