@@ -79,7 +79,8 @@
 
           [Service]
           Type=forking
-          Environment=JAVA_HOME={{ java_home_path.stdout }} # <-- **FIXED: ONLY ONE JAVA_HOME LINE, using the variable**
+          Environment=JAVA_HOME={{ java_home_path.stdout }} 
+          Environment="JAVA_HOME={{ java_home_path.stdout | trim }}"
           Environment=CATALINA_PID=/opt/tomcat/temp/tomcat.pid
           Environment=CATALINA_HOME=/opt/tomcat
           Environment=CATALINA_BASE=/opt/tomcat

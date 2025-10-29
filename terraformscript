@@ -154,19 +154,17 @@ pipeline {
 }
 
    stage('Terraform Apply') {
-          steps {
-              script {
-                   dir('infra') {
-                       withCredentials([aws(accessKeyVariable: 'AWS_ACCESS_KEY_ID', credentialsId: 'aws_id', secretKeyVariable: 'AWS_SECRET_ACCESS_KEY')]){
-                       sh 'terraform init'
-                       // MODIFIED LINE: Pass the Jenkins BUILD_NUMBER as a variable
-                         sh "terraform apply -auto-approve -var='resource_suffix=${env.BUILD_NUMBER}'"
+            steps {
+                dir('infra') {
+                    withCredentials([aws(accessKeyVariable: 'AWS_ACCESS_KEY_ID', credentialsId: 'aws_id', secretKeyVariable: 'AWS_SECRET_ACCESS_KEY')]) {
+                        sh 'terraform init'
+                        // This command now passes the value to the declared variable
+                        sh "terraform apply -auto-approve -var='resource_suffix=${env.BUILD_NUMBER}'"
                         sh 'chmod 400 pem_file.pem'
-                         }
                     }
-                 }
-               } 
-              
+                }
+            }
+        }
 
 stage('Generate Ansible Inventory') { 
 
