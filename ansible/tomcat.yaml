@@ -26,7 +26,7 @@
 
     - name: Rename Tomcat directory
       command:
-        cmd: mv /opt/apache-tomcat-11.0.13-deployer  /opt/tomcat
+        cmd: mv /opt/apache-tomcat-11.0.13-deployer /opt/tomcat  # Fixed trailing spaces here
         
     - name: Find installed Java 11 path
       ansible.builtin.shell: 'update-alternatives --query java | grep "^Value: " | grep "/jdk-11/" | awk "{print \$2}" | sed "s#\/bin\/java\$##" '
@@ -51,15 +51,14 @@
         owner: tomcat
         group: tomcat
         recurse: yes
-    - name: Create required Tomcat temp directory # <-- NEW TASK
+
+    - name: Create required Tomcat temp directory 
       file:
         path: /opt/tomcat/temp
         state: directory
         owner: tomcat
         group: tomcat
         mode: '0755'
-
-    # ... (Tasks up to Set permissions for Tomcat bin directory are OK)
 
     - name: Set permissions for Tomcat bin directory
       file:
@@ -76,19 +75,19 @@
           [Unit]
           Description=Apache Tomcat Web Application Container
           After=network.target
-
+          
           [Service]
           Type=forking
-          Environment=JAVA_HOME={{ java_home_path.stdout }} 
-          Environment="JAVA_HOME={{ java_home_path.stdout | trim }}"
+          # REMOVED: Duplicated/bad JAVA_HOME line
+          Environment="JAVA_HOME={{ java_home_path.stdout | trim }}"  # Kept the trimmed version
           Environment=CATALINA_PID=/opt/tomcat/temp/tomcat.pid
           Environment=CATALINA_HOME=/opt/tomcat
           Environment=CATALINA_BASE=/opt/tomcat
           ExecStart=/opt/tomcat/bin/startup.sh
           ExecStop=/opt/tomcat/bin/shutdown.sh
-          User=tomcat             # <-- **FIXED: Must be 'tomcat'**
-          Group=tomcat            # <-- **FIXED: Must be 'tomcat'**
-          UMask=0007              # <-- **FIXED: Valid UMask (or remove line)**
+          User=tomcat
+          Group=tomcat
+          UMask=0007
           RestartSec=10
           Restart=always
 
