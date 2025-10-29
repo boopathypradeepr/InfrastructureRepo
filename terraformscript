@@ -5,11 +5,15 @@ pipeline {
  tools { 
 
     maven "maven3" 
+
     terraform "terraform" 
+
   } 
 
   environment { 
+
     MAVEN_HOME = tool('maven3') 
+
    key_path= "${env.WORKSPACE}/infra/pem_file.pem" 
 
    ANSIBLE_HOSTS="ansible/hosts" 
@@ -18,14 +22,16 @@ pipeline {
 
   } 
 
- 
-
     stages { 
 
           stage('clean workspace'){
+
             steps{
+
              cleanWs()   
+
             }
+
         }
 
         stage('check out from github') { 
@@ -37,6 +43,7 @@ pipeline {
             } 
 
         } 
+
 
             stage('build') { 
 
@@ -58,28 +65,36 @@ pipeline {
 
       } 
 
- 
-
     } 
 
     stage('Docker Image Push') { 
 
+
+
       steps { 
+
         script
+
         {
+
         withDockerRegistry(credentialsId: 'docker_id') 
+
         {
+
+
 
         sh 'docker push arjunpuneeth/myweb:0.0.6'
 
         }
+
       } 
 
       }
+
     } 
 
-  stage('Remove Previous Container') { 
 
+  stage('Remove Previous Container') { 
       steps { 
 
         script { 
@@ -94,32 +109,24 @@ pipeline {
 
           } 
 
-        } 
-
-      } 
-
- 
-
+        }
+      }  
     } 
 
     stage('Docker deployment') { 
 
       steps { 
 
-        sh 'docker run -d -p 8094:8080 --name tomcattest4 arjunpuneeth/myweb:0.0.6' 
+        sh 'docker run -d -p 8095:8080 --name tomcattest5 arjunpuneeth/myweb:0.0.6' 
 
       } 
-
- 
 
     } 
 
    stage('Checkout infracode') { 
-
             steps { 
 
                 script { 
-
                     dir('infra') { 
 
                         checkout scmGit(branches: [[name: '*/master']], extensions: [], userRemoteConfigs: [[url: 'https://github.com/Arjunpuneeth/InfrastructureRepo.git']])
@@ -132,33 +139,40 @@ pipeline {
 
           } 
 
-    stage('Terraform Apply') { 
+    stage('Terraform Destroy (Cleanup)') {
+       steps {
+         script {
+             dir('infra') {
+                 withCredentials([aws(accessKeyVariable: 'AWS_ACCESS_KEY_ID', credentialsId: 'aws_id', secretKeyVariable: 'AWS_SECRET_ACCESS_KEY')]){
+                    // Use a 'post' section for guaranteed cleanup even if previous steps fail
+                    // Or place it here if you only want cleanup on success
+                    sh 'terraform destroy -auto-approve'
+                }
+            }
+        }
+    }
+}
 
-            steps { 
-
-                script { 
-
-                    dir('infra') { 
-                          withCredentials([aws(accessKeyVariable: 'AWS_ACCESS_KEY_ID', credentialsId: 'aws_id', secretKeyVariable: 'AWS_SECRET_ACCESS_KEY')]){
-                        sh 'terraform init' 
-
-                        sh 'terraform apply -auto-approve' 
-
-                         sh 'chmod 400 arjun08.pem' 
-                              }
-                    } 
-
-                } 
-
-            } 
-
-         } 
+   stage('Terraform Apply') {
+          steps {
+              script {
+                   dir('infra') {
+                       withCredentials([aws(accessKeyVariable: 'AWS_ACCESS_KEY_ID', credentialsId: 'aws_id', secretKeyVariable: 'AWS_SECRET_ACCESS_KEY')]){
+                       sh 'terraform init'
+                       // MODIFIED LINE: Pass the Jenkins BUILD_NUMBER as a variable
+                         sh "terraform apply -auto-approve -var='resource_suffix=${env.BUILD_NUMBER}'"
+                        sh 'chmod 400 pem_file.pem'
+                         }
+                    }
+                 }
+               } 
+               
 
 stage('Generate Ansible Inventory') { 
 
-    steps { 
 
-        
+
+    steps { 
 
         script { 
 
@@ -166,7 +180,7 @@ stage('Generate Ansible Inventory') {
 
             def instance_ip = sh(script: "terraform output -raw instance_public_ip", returnStdout: true).trim() 
 
-            // def key_path = sh(script: "terraform output -raw ssh_private_key_path", returnStdout: true).trim() 
+             def key_path = sh(script: "terraform output -raw ssh_private_key_path", returnStdout: true).trim() 
 
             echo "${instance_ip}" 
 
@@ -176,35 +190,26 @@ stage('Generate Ansible Inventory') {
 
             ${instance_ip} ansible_user=ubuntu ansible_ssh_private_key_file=${key_path} ansible_ssh_common_args='-o StrictHostKeyChecking=no' 
 
-            """ 
-
+            """
         } 
-
         } 
-
     } 
-
 } 
 
- 
+ stage('Configure Server with Ansible') { 
 
-stage('Configure Server with Ansible') { 
-
-            steps { 
+           steps { 
 
                  dir('infra') { 
-
-                script { 
-
+                  script { 
                     sh 'ansible-playbook -i ${ANSIBLE_HOSTS} ansible/tomcat.yaml' 
 
                 } 
 
-                 } 
+             } 
+         } 
+    } 
 
-            } 
-
-        } 
 
   stage('Deploy Application') { 
 
@@ -215,8 +220,8 @@ stage('Configure Server with Ansible') {
                     dir('infra') { 
 
                         def instance_ip = sh(script: "terraform output -raw instance_public_ip", returnStdout: true).trim() 
-
-                //   ssh -i ${key_path} ubuntu@${instance_ip} 'sudo chmod -R 777 /opt/tomcat/webapps/' 
+  
+                      //   ssh -i ${key_path} ubuntu@${instance_ip} 'sudo chmod -R 777 /opt/tomcat/webapps/' 
 
                       sh """ 
 
@@ -234,10 +239,7 @@ stage('Configure Server with Ansible') {
 
         } 
 
- 
-
- 
-
     } 
 
+}
 }
