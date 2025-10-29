@@ -69,7 +69,7 @@
         recurse: yes
 
     - name: Create Tomcat service file 
-      copy:
+       copy:
         dest: /etc/systemd/system/tomcat.service
         content: |
           [Unit]
